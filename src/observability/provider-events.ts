@@ -1,5 +1,5 @@
 import type Provider from 'oidc-provider';
-import type { KoaContextWithOIDC } from 'oidc-provider';
+import { errors, type KoaContextWithOIDC } from 'oidc-provider';
 
 import { logEvent } from '#src/observability/events.ts';
 
@@ -25,5 +25,9 @@ function logError(kind: string, ctx: KoaContextWithOIDC, error: Error): void {
     kind,
     clientId: ctx.oidc?.client?.clientId,
     message: error.message,
+    // Clients get a generic description; the actual reason, such as "refresh token already
+    // used", is only in error_detail.
+    detail: error instanceof errors.OIDCProviderError ? error.error_detail : undefined,
+    grantType: ctx.oidc?.params?.grant_type as string | undefined,
   });
 }

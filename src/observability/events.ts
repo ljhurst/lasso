@@ -20,7 +20,14 @@ export type AuthEvent =
   | { event: 'resource_deleted'; resource: string; by: string }
   | { event: 'app_rebuilt'; scopes: number }
   | { event: 'token_issued'; clientId?: string; sub?: string; grantType?: string }
-  | { event: 'oidc_error'; kind: string; clientId?: string; message: string };
+  | {
+      event: 'oidc_error';
+      kind: string;
+      clientId?: string;
+      message: string;
+      detail?: string;
+      grantType?: string;
+    };
 
 export interface RequestEvent {
   event: 'request';
