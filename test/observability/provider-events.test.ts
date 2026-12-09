@@ -1,4 +1,4 @@
-import Provider from 'oidc-provider';
+import Provider, { errors } from 'oidc-provider';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { attachProviderEvents } from '#src/observability/provider-events.ts';
 
@@ -44,6 +44,27 @@ describe('attachProviderEvents', () => {
 
     expect(logged(spy)).toEqual([
       { event: 'oidc_error', kind, clientId: 'freal', message: 'nope' },
+    ]);
+  });
+
+  it('logs why a grant was refused, and for which grant type', () => {
+    const spy = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+    newProvider().emit(
+      'grant.error',
+      { oidc: { client: { clientId: 'freal' }, params: { grant_type: 'refresh_token' } } },
+      new errors.InvalidGrant('refresh token already used'),
+    );
+
+    expect(logged(spy)).toEqual([
+      {
+        event: 'oidc_error',
+        kind: 'grant',
+        clientId: 'freal',
+        message: 'invalid_grant',
+        detail: 'refresh token already used',
+        grantType: 'refresh_token',
+      },
     ]);
   });
 });
